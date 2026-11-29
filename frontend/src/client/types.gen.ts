@@ -35,6 +35,68 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * DetectionAccepted
+ */
+export type DetectionAccepted = {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'running' | 'succeeded' | 'failed';
+};
+
+/**
+ * DetectionCreate
+ */
+export type DetectionCreate = {
+    /**
+     * Text
+     */
+    text: string;
+};
+
+/**
+ * DetectionPublic
+ */
+export type DetectionPublic = {
+    /**
+     * Run Id
+     */
+    run_id: string;
+    /**
+     * Status
+     */
+    status: 'pending' | 'running' | 'succeeded' | 'failed';
+    /**
+     * Label
+     */
+    label?: 'human' | 'ai' | null;
+    /**
+     * Ai Probability
+     */
+    ai_probability?: number | null;
+    /**
+     * Confidence
+     */
+    confidence?: number | null;
+    /**
+     * Model Name
+     */
+    model_name?: string | null;
+    /**
+     * Model Version
+     */
+    model_version?: string | null;
+    /**
+     * Error
+     */
+    error?: string | null;
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -920,6 +982,61 @@ export type itemsUpdateItemResponses = {
 };
 
 export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
+
+export type detectionsCreateDetectionData = {
+    body: DetectionCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/detections/';
+};
+
+export type detectionsCreateDetectionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type detectionsCreateDetectionError = detectionsCreateDetectionErrors[keyof detectionsCreateDetectionErrors];
+
+export type detectionsCreateDetectionResponses = {
+    /**
+     * Successful Response
+     */
+    202: DetectionAccepted;
+};
+
+export type detectionsCreateDetectionResponse = detectionsCreateDetectionResponses[keyof detectionsCreateDetectionResponses];
+
+export type detectionsReadDetectionData = {
+    body?: never;
+    path: {
+        /**
+         * Run Id
+         */
+        run_id: string;
+    };
+    query?: never;
+    url: '/api/v1/detections/{run_id}';
+};
+
+export type detectionsReadDetectionErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type detectionsReadDetectionError = detectionsReadDetectionErrors[keyof detectionsReadDetectionErrors];
+
+export type detectionsReadDetectionResponses = {
+    /**
+     * Successful Response
+     */
+    200: DetectionPublic;
+};
+
+export type detectionsReadDetectionResponse = detectionsReadDetectionResponses[keyof detectionsReadDetectionResponses];
 
 export type privateCreateUserData = {
     body: PrivateUserCreate;
