@@ -6,3 +6,6 @@ backend/app/frontend/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+# Keras source model: only needed to export weights, not by the app
+backend/app/classifier/mod/model.keras
+.DS_Store

@@ -1,7 +1,9 @@
 import uuid
 from datetime import UTC, datetime
+from typing import Literal, Optional
 
-from pydantic import EmailStr
+from pydantic import EmailStr, field_validator
+from sqlalchemy import DateTime, Text
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -124,3 +126,100 @@ class TokenPayload(SQLModel):
 class NewPassword(SQLModel):
     token: str
     new_password: str = Field(min_length=8, max_length=128)
+
+
+# Detector. One row per step: raw text -> run attempt -> result.
+DETECTION_MAX_CHARS = 10_000
+
+RunStatus = Literal["pending", "running", "succeeded", "failed"]
+DetectionLabel = Literal["human", "ai"]
+
+
+class Submission(SQLModel, table=True):
+    """Raw text exactly as the user sent it."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    text: str = Field(sa_type=Text)
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),
+    )
+    runs: list[ModelRun] = Relationship(
+        back_populates="submission", cascade_delete=True
+    )
+
+
+class ModelRun(SQLModel, table=True):
+    """One attempt at classifying a submission."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    submission_id: uuid.UUID = Field(
+        foreign_key="submission.id", index=True, nullable=False, ondelete="CASCADE"
+    )
+    status: str = Field(default="pending", max_length=16)
+    # Filled in when the run starts, so a model that fails to load is recorded too
+    model_name: str | None = Field(default=None, max_length=100)
+    model_version: str | None = Field(default=None, max_length=100)
+    error: str | None = Field(default=None, sa_type=Text)
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),
+    )
+    started_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),
+    )
+    finished_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),
+    )
+    submission: Submission | None = Relationship(back_populates="runs")
+    # Quoted Optional: SQLAlchemy cannot resolve "ModelResult | None" before the
+    # class exists
+    result: Optional["ModelResult"] = Relationship(  # noqa: UP037, UP045
+        back_populates="run", cascade_delete=True
+    )
+
+
+class ModelResult(SQLModel, table=True):
+    """What the model said for a successful run."""
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    run_id: uuid.UUID = Field(
+        foreign_key="modelrun.id", unique=True, nullable=False, ondelete="CASCADE"
+    )
+    label: str = Field(max_length=16)
+    ai_probability: float
+    created_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),
+    )
+    run: ModelRun | None = Relationship(back_populates="result")
+
+
+class DetectionCreate(SQLModel):
+    text: str = Field(max_length=DETECTION_MAX_CHARS)
+
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Text must not be blank")
+        if "\x00" in value:
+            raise ValueError("Text must not contain null characters")
+        return value
+
+
+class DetectionAccepted(SQLModel):
+    run_id: uuid.UUID
+    status: RunStatus
+
+
+class DetectionPublic(DetectionAccepted):
+    label: DetectionLabel | None = None
+    ai_probability: float | None = None
+    # Probability of whichever label was chosen
+    confidence: float | None = None
+    model_name: str | None = None
+    model_version: str | None = None
+    error: str | None = None

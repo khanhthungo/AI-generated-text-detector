@@ -1,5 +1,7 @@
 # Full Stack FastAPI Template
 
+> This project adds an AI-text detector to the template: see [DETECTOR.md](DETECTOR.md).
+
 [![Test Docker Compose](../../actions/workflows/test-docker-compose.yml/badge.svg)](../../actions/workflows/test-docker-compose.yml)
 [![Test Backend](../../actions/workflows/test-backend.yml/badge.svg)](../../actions/workflows/test-backend.yml)
 
