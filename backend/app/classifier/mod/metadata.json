@@ -1,0 +1,71 @@
+{
+  "status": "Aryaman 70/15/15 experimental pipeline",
+  "split_version": "70_15_15",
+  "seed": 42,
+  "threshold": 0.5,
+  "tfidf": {
+    "max_features": 20000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.95,
+    "sublinear_tf": true
+  },
+  "hidden_units": [
+    64,
+    32
+  ],
+  "dropout": [
+    0.4,
+    0.3
+  ],
+  "hidden_activation": "relu",
+  "output_activation": "sigmoid",
+  "optimizer": "Adam",
+  "learning_rate": 0.001,
+  "loss": "binary_crossentropy",
+  "batch_size": 256,
+  "max_epochs": 20,
+  "class_weight": "balanced, calculated on training labels only",
+  "early_stopping": {
+    "monitor": "val_loss",
+    "patience": 3,
+    "restore_best_weights": true
+  },
+  "selection_basis": "Existing validation experiments in f599c13; five-seed mean F1 0.9832, std 0.0008, gap 0.0147. No test-based selection.",
+  "labels": {
+    "0": "Human",
+    "1": "AI"
+  },
+  "class_weights": {
+    "0": 0.7352427433855638,
+    "1": 1.5627320375627867
+  },
+  "prepared_sha256": "89d61fb530fa44d8ab0a696b2fd23ad0e427bd8847d1d4083439af0a0f905046",
+  "versions": {
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "tensorflow": "2.16.2",
+    "keras": "3.15.1",
+    "torch": "2.2.2",
+    "transformers": "4.39.3",
+    "sentencepiece": "0.2.0",
+    "huggingface-hub": "0.36.0",
+    "joblib": "1.5.2"
+  },
+  "python": "3.11.14",
+  "source_commit": "f599c13e830d17f0f09a4c0d9356ef4939efe515",
+  "files": {
+    "model.keras": {
+      "bytes": 15416090,
+      "sha256": "4ff897ece4828cb51cb56393d3d0313429ef9dc7144fd65e095f3cbbd35bdfc9"
+    },
+    "vectorizer.joblib": {
+      "bytes": 773766,
+      "sha256": "00e45fa4ea3783aa7893caf783c9b2857d96cedc450b2f0c6633c809eb5dbc1a"
+    }
+  }
+}

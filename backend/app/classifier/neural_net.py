@@ -17,9 +17,15 @@ import numpy.typing as npt
 
 from app.classifier import Prediction
 
-ARTIFACT_DIR = Path(__file__).parent / "artifacts"
-WEIGHTS_PATH = ARTIFACT_DIR / "nn_weights.npz"
-VECTORIZER_PATH = ARTIFACT_DIR / "nn_vectorizer.joblib"
+# ARTIFACT_DIR = Path(__file__).parent / "artifacts"
+MOD_DIR = Path(__file__).parent / "mod"
+
+# WEIGHTS_PATH = ARTIFACT_DIR / "nn_weights.npz"
+# VECTORIZER_PATH: Path = ARTIFACT_DIR / "nn_vectorizer.joblib"
+MODEL_PATH: Path = MOD_DIR/"model.keras"
+WEIGHTS_PATH: Path = MOD_DIR /"weights.npz"
+VECTORIZER_PATH: Path = MOD_DIR /"vectorizer.joblib"
+
 
 # One (kernel, bias) pair per dense layer
 Layers = list[tuple[npt.NDArray[np.float32], npt.NDArray[np.float32]]]
@@ -71,3 +77,6 @@ class TfidfNeuralNetClassifier:
         features = self._vectorizer.transform([normalize_text(text)])
         probability = forward(features.astype(np.float32), self._layers)[0]
         return Prediction(ai_probability=float(probability))
+
+
+
