@@ -68,7 +68,7 @@ def main() -> None:
         max_df=0.95,
         sublinear_tf=True,
     )
-    
+
     x_train = vectorizer.fit_transform(train_df["text"])
     x_val = vectorizer.transform(val_df["text"])
 

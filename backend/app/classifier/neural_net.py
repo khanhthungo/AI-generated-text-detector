@@ -22,9 +22,9 @@ MOD_DIR = Path(__file__).parent / "mod"
 
 # WEIGHTS_PATH = ARTIFACT_DIR / "nn_weights.npz"
 # VECTORIZER_PATH: Path = ARTIFACT_DIR / "nn_vectorizer.joblib"
-MODEL_PATH: Path = MOD_DIR/"model.keras"
-WEIGHTS_PATH: Path = MOD_DIR /"weights.npz"
-VECTORIZER_PATH: Path = MOD_DIR /"vectorizer.joblib"
+MODEL_PATH: Path = MOD_DIR / "model.keras"
+WEIGHTS_PATH: Path = MOD_DIR / "weights.npz"
+VECTORIZER_PATH: Path = MOD_DIR / "vectorizer.joblib"
 
 
 # One (kernel, bias) pair per dense layer
@@ -77,6 +77,3 @@ class TfidfNeuralNetClassifier:
         features = self._vectorizer.transform([normalize_text(text)])
         probability = forward(features.astype(np.float32), self._layers)[0]
         return Prediction(ai_probability=float(probability))
-
-
-
